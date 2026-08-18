@@ -146,7 +146,8 @@
                 database: false,
                 security: false,
                 scalability: false
-            }
+            },
+            selectedWorkflow: []
         };
 
         // Levels Configuration
@@ -158,8 +159,8 @@
                 story: "A student wants to play your new online game called <strong>“Campus Battle”</strong>. What does the player need to interact with to see and play the game?",
                 hint: "Think about what's right in front of you when you play a game or browse a website on your device.",
                 options: [
-                    { id: 'screen', text: 'Game Screen / Interface', icon: 'fa-desktop', correct: true, explanation: 'Correct! The player needs an interface to see and interact with the game. This is known as the <strong>Presentation Layer</strong>.' },
                     { id: 'db', text: 'Database', icon: 'fa-database', correct: false, explanation: 'Not quite. A database stores long-term information and data, but it is not what the player directly interacts with on their screen.' },
+                    { id: 'screen', text: 'Game Screen / Interface', icon: 'fa-desktop', correct: true, explanation: 'Correct! The player needs an interface to see and interact with the game. This is known as the <strong>Presentation Layer</strong>.' },
                     { id: 'server', text: 'Server Room', icon: 'fa-server', correct: false, explanation: 'Not quite. Players do not interact with physical server hardware directly in their room; they use a device interface.' },
                     { id: 'electricity', text: 'Electricity Grid', icon: 'fa-bolt', correct: false, explanation: 'While electricity is necessary for electronics, it is not the interactive interface the player uses to play the game.' }
                 ],
@@ -172,9 +173,9 @@
                 story: "The player clicks <strong>START GAME</strong> and makes a move. Something must process that request, calculate scores, and run the game rules. What do you need?",
                 hint: "You need a backend brain that handles requests and executes game logic behind the scenes.",
                 options: [
-                    { id: 'server', text: 'Game / Application Server', icon: 'fa-server', correct: true, explanation: 'Correct! The application layer contains the logic that processes requests, enforces game rules, and coordinates actions.' },
                     { id: 'screen', text: 'Game Screen', icon: 'fa-desktop', correct: false, explanation: 'Not quite. The screen only displays visuals and takes input; it cannot process complex game rules or backend logic by itself.' },
                     { id: 'keyboard', text: 'Keyboard & Mouse', icon: 'fa-keyboard', correct: false, explanation: 'Keyboards are input devices used by the player, not the backend system that processes game rules.' },
+                    { id: 'server', text: 'Game / Application Server', icon: 'fa-server', correct: true, explanation: 'Correct! The application layer contains the logic that processes requests, enforces game rules, and coordinates actions.' },
                     { id: 'db', text: 'Database', icon: 'fa-database', correct: false, explanation: 'A database is for storing records, not actively computing game rules or processing live player actions.' }
                 ],
                 successBadge: "Application Layer Discovered! ⚙️"
@@ -186,10 +187,10 @@
                 story: "The player earns 500 points and unlocks a rare badge! Where should the game remember the player's score so it doesn't disappear when they close the game?",
                 hint: "Think about persistent storage where user accounts, items, and scores are safely preserved.",
                 options: [
-                    { id: 'db', text: 'Database', icon: 'fa-database', correct: true, explanation: 'Correct! The database stores information such as player accounts, scores, rankings, and game progress securely.' },
-                    { id: 'screen', text: 'Game Screen', icon: 'fa-desktop', correct: false, explanation: 'Not quite. The screen only displays the current view and forgets data when refreshed or closed.' },
                     { id: 'cable', text: 'Internet Cable', icon: 'fa-network-wired', correct: false, explanation: 'Cables transmit data packets across networks, but they do not store persistent application data.' },
-                    { id: 'keyboard', text: 'Keyboard Memory', icon: 'fa-keyboard', correct: false, explanation: 'Keyboards have no storage capacity for player profiles or scores.' }
+                    { id: 'screen', text: 'Game Screen', icon: 'fa-desktop', correct: false, explanation: 'Not quite. The screen only displays the current view and forgets data when refreshed or closed.' },
+                    { id: 'keyboard', text: 'Keyboard Memory', icon: 'fa-keyboard', correct: false, explanation: 'Keyboards have no storage capacity for player profiles or scores.' },
+                    { id: 'db', text: 'Database', icon: 'fa-database', correct: true, explanation: 'Correct! The database stores information such as player accounts, scores, rankings, and game progress securely.' }
                 ],
                 successBadge: "Database Layer Discovered! 🗄️"
             },
@@ -200,9 +201,9 @@
                 story: "Your game becomes an overnight viral sensation! Yesterday only 20 students played. Today, <strong>5,000 students</strong> want to play at the same time. What problem could you face?",
                 hint: "When thousands of concurrent users connect, your system's workload increases massively.",
                 options: [
-                    { id: 'resources', text: 'The system needs more computing resources & capacity.', icon: 'fa-microchip', correct: true, explanation: 'Correct! <strong>Cloud computing</strong> allows applications to scale computing resources dynamically according to demand, handling traffic spikes effortlessly.' },
                     { id: 'noscreen', text: 'Players will suddenly stop needing a screen.', icon: 'fa-ban', correct: false, explanation: 'Unlikely! Players will always need a display interface to interact with the game.' },
                     { id: 'nodb', text: 'The database becomes completely unnecessary.', icon: 'fa-database', correct: false, explanation: 'Incorrect. With 5,000 players, you need the database even more to keep track of everyone\'s scores and stats!' },
+                    { id: 'resources', text: 'The system needs more computing resources & capacity.', icon: 'fa-microchip', correct: true, explanation: 'Correct! <strong>Cloud computing</strong> allows applications to scale computing resources dynamically according to demand, handling traffic spikes effortlessly.' },
                     { id: 'noserver', text: 'The game no longer needs application logic.', icon: 'fa-cogs', correct: false, explanation: 'False. Game rules and multiplayer interactions require application servers now more than ever.' }
                 ],
                 successBadge: "Concept of Scalability Mastered! 📈"
@@ -214,9 +215,9 @@
                 story: "Late at night, one of your game servers unexpectedly experiences a hardware failure and stops working. What should a robust, real-world system provide to keep players happy?",
                 hint: "Think about having backups or redundant servers ready to take over instantly.",
                 options: [
+                    { id: 'ignore', text: 'Ignore the crash and pretend everything is fine.', icon: 'fa-triangle-exclamation', correct: false, explanation: 'Ignoring errors leads to broken game sessions and frustrated users.' },
                     { id: 'availability', text: 'High Availability & Fault Tolerance (Backup systems)', icon: 'fa-shield-halved', correct: true, explanation: 'Correct! Real-world applications are designed with redundancy and high availability so that if one component fails, backups take over seamlessly without downtime.' },
                     { id: 'stopgame', text: 'Permanently shut down the game for everyone.', icon: 'fa-power-off', correct: false, explanation: 'Not a good idea! Players would be very disappointed if a single server crash ended the game permanently.' },
-                    { id: 'ignore', text: 'Ignore the crash and pretend everything is fine.', icon: 'fa-triangle-exclamation', correct: false, explanation: 'Ignoring errors leads to broken game sessions and frustrated users.' },
                     { id: 'manual', text: 'Manually reboot the server every 5 seconds by hand.', icon: 'fa-user-clock', correct: false, explanation: 'Manual reboots are too slow and inefficient for modern internet-scale applications.' }
                 ],
                 successBadge: "Reliability & Availability Unlocked! 🛡️"
@@ -501,6 +502,7 @@
 
             renderFinalChallenge: function() {
                 const container = document.getElementById('viewContainer');
+                const workflowMarkup = this.renderWorkflowBox();
                 
                 container.innerHTML = `
                     <div class="max-w-2xl mx-auto">
@@ -560,6 +562,8 @@
                             </div>
                         </div>
 
+                        ${workflowMarkup}
+
                         <div class="flex justify-between items-center">
                             <button onclick="app.resetChallenge()" class="text-xs text-gray-400 hover:text-white bg-gray-900 border border-gray-800 px-4 py-2.5 rounded-xl transition">
                                 Reset Selection
@@ -572,25 +576,100 @@
                 `;
             },
 
+            renderWorkflowBox: function() {
+                const labels = {
+                    player: 'Player',
+                    interface: 'Game Interface',
+                    server: 'App Server',
+                    database: 'Database',
+                    security: 'Security',
+                    scalability: 'Scalability'
+                };
+
+                let workflowItems = '';
+                if (state.selectedWorkflow.length) {
+                    workflowItems = state.selectedWorkflow.map((key, index) => {
+                        const activeClass = index === state.selectedWorkflow.length - 1 ? 'bg-aws-orange/15 border-aws-orange/50 text-aws-orange' : 'bg-gray-900 border-gray-700 text-gray-200';
+                        return `
+                            <div class="flex items-center gap-2">
+                                <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg border ${activeClass} text-xs font-bold">${index + 1}</span>
+                                <span class="text-xs font-medium">${labels[key]}</span>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    workflowItems = '<div class="text-xs text-gray-500">No components added yet. Click a component to start the workflow.</div>';
+                }
+
+                return `
+                    <div class="mb-6 rounded-2xl border border-gray-800 bg-gray-950/60 p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold uppercase tracking-widest text-aws-orange">Workflow</span>
+                            <span class="text-[10px] text-gray-400">${state.selectedWorkflow.length} added</span>
+                        </div>
+                        <div id="workflowList" class="flex flex-wrap items-center gap-2">
+                            ${workflowItems}
+                        </div>
+                    </div>
+                `;
+            },
+
             toggleComponent: function(key) {
                 state.challengeComponents[key] = !state.challengeComponents[key];
                 const el = document.getElementById(`comp-${key}`);
                 const status = el.querySelector('.status-icon');
+
                 if (state.challengeComponents[key]) {
+                    if (!state.selectedWorkflow.includes(key)) {
+                        state.selectedWorkflow.push(key);
+                    }
                     el.classList.add('border-aws-orange', 'bg-aws-orange/10');
                     status.innerHTML = '<i class="fa-solid fa-check text-aws-orange"></i> Added';
                     status.classList.remove('text-gray-600');
                     status.classList.add('text-aws-orange');
                 } else {
+                    state.selectedWorkflow = state.selectedWorkflow.filter(item => item !== key);
                     el.classList.remove('border-aws-orange', 'bg-aws-orange/10');
                     status.innerHTML = key === 'security' || key === 'scalability' ? 'Optional' : 'Select';
                     status.classList.add('text-gray-600');
                     status.classList.remove('text-aws-orange');
                 }
+
+                const workflowList = document.getElementById('workflowList');
+                if (workflowList) {
+                    const labels = {
+                        player: 'Player',
+                        interface: 'Game Interface',
+                        server: 'App Server',
+                        database: 'Database',
+                        security: 'Security',
+                        scalability: 'Scalability'
+                    };
+
+                    if (state.selectedWorkflow.length) {
+                        workflowList.innerHTML = state.selectedWorkflow.map((item, index) => {
+                            const activeClass = index === state.selectedWorkflow.length - 1 ? 'bg-aws-orange/15 border-aws-orange/50 text-aws-orange' : 'bg-gray-900 border-gray-700 text-gray-200';
+                            return `
+                                <div class="flex items-center gap-2">
+                                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg border ${activeClass} text-xs font-bold">${index + 1}</span>
+                                    <span class="text-xs font-medium">${labels[item]}</span>
+                                </div>
+                            `;
+                        }).join('');
+                    } else {
+                        workflowList.innerHTML = '<div class="text-xs text-gray-500">No components added yet. Click a component to start the workflow.</div>';
+                    }
+
+                    const counter = document.querySelector('#workflowList')?.parentElement?.querySelector('span.text-\[10px\]');
+                    if (counter) {
+                        counter.textContent = `${state.selectedWorkflow.length} added`;
+                    }
+                }
             },
 
             resetChallenge: function() {
                 state.challengeComponents = { player: false, interface: false, server: false, database: false, security: false, scalability: false };
+                state.selectedWorkflow = [];
                 this.renderFinalChallenge();
             },
 
@@ -703,27 +782,27 @@
                         <span class="text-xs uppercase font-bold tracking-widest ${badgeColor} px-3.5 py-1 rounded-full border">Rank Achieved: ${title}</span>
                         <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-3 mb-2">🎮 Great job, ${state.playerName}!</h2>
                         
-                        <!-- CERTIFICATE PREVIEW CARD -->
-                        <div id="certificateCard" class="bg-gradient-to-br from-gray-900 via-[#161f2e] to-gray-900 border-2 border-aws-orange/50 rounded-3xl p-6 my-6 shadow-2xl text-center relative overflow-hidden">
-                            <div class="absolute -right-10 -bottom-10 opacity-10 text-aws-orange text-9xl">
-                                <i class="fa-solid fa-cloud"></i>
-                            </div>
-                            <div class="border border-aws-orange/30 rounded-2xl p-6 bg-gray-950/40 backdrop-blur">
-                                <p class="text-xs uppercase tracking-widest text-aws-orange font-bold mb-1"><i class="fa-solid fa-certificate mr-1"></i> Certificate of Completion</p>
-                                <h3 class="text-xl sm:text-2xl font-black text-white my-2 tracking-tight">AWS Student Builders Group</h3>
-                                <p class="text-xs text-gray-400 mb-3">This certifies that</p>
-                                <h4 class="text-2xl sm:text-3xl font-extrabold text-amber-400 tracking-wide underline decoration-aws-orange decoration-2 underline-offset-4 mb-3">${state.playerName}</h4>
-                                <p class="text-xs text-gray-300 max-w-md mx-auto mb-4 leading-relaxed">
-                                    Successfully completed the <strong class="text-white">“Build Your Game”</strong> cloud architecture orientation and mastered three-tier application fundamentals.
+                        <div id="certificateCard" class="max-w-4xl mx-auto border-4 border-aws-orange rounded-[28px] bg-[#0d1a28] p-8 sm:p-10 shadow-[0_0_30px_rgba(255,153,0,0.2)] text-center relative overflow-hidden">
+                            <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,153,0,0.04),_transparent_55%)] pointer-events-none"></div>
+                            <div class="relative">
+                                <div class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-aws-orange text-3xl text-[#0d1a28] shadow-lg shadow-aws-orange/40">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                                </div>
+                                <p class="text-xl sm:text-2xl font-black tracking-[0.18em] text-aws-orange uppercase">AWS Student Builders Group</p>
+                                <h3 class="mt-8 text-3xl sm:text-5xl font-black text-white tracking-tight">Certificate of Achievement</h3>
+                                <p class="mt-7 text-lg sm:text-2xl text-gray-300">This is proudly presented to</p>
+                                <h4 class="mt-2 text-4xl sm:text-6xl font-black text-amber-400 underline decoration-aws-orange decoration-2 underline-offset-8">${state.playerName}</h4>
+                                <p class="mt-8 mx-auto max-w-3xl text-lg sm:text-2xl text-gray-300 leading-relaxed">
+                                    For successfully completing the interactive cloud architecture orientation game <span class="font-bold text-white">“Build Your Game”</span> and mastering core three-tier application principles.
                                 </p>
-                                <div class="flex justify-center items-center gap-6 text-xs text-gray-400 pt-2 border-t border-gray-800">
-                                    <div>Score: <strong class="text-white">${state.score} pts</strong></div>
-                                    <div>Rank: <strong class="text-aws-orange">${title}</strong></div>
+                                <div class="mt-10 border-t border-gray-700 pt-5 flex items-center justify-between gap-4 text-lg sm:text-xl text-gray-300">
+                                    <div class="text-left">Date: <span class="font-semibold text-white">${new Date().toLocaleDateString()}</span></div>
+                                    <div class="text-right">AWS SBG Orientation Team</div>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="flex flex-col sm:flex-row gap-3 justify-center mb-4">
+                        <div class="flex flex-col sm:flex-row gap-3 justify-center mt-6">
                             <button onclick="app.downloadCertificate()" class="bg-gradient-to-r from-amber-500 to-aws-orange hover:from-amber-600 hover:to-amber-700 text-aws-darkest font-extrabold py-3.5 px-6 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
                                 <i class="fa-solid fa-download"></i> Download Certificate
                             </button>
@@ -731,10 +810,6 @@
                                 <i class="fa-solid fa-rotate-right"></i> Play Again
                             </button>
                         </div>
-                        
-                        <button onclick="app.showWorkshopModal()" class="text-xs text-gray-400 hover:text-aws-orange transition underline underline-offset-4">
-                            Explore the Next AWS SBG Activity →
-                        </button>
                     </div>
                 `;
             },
@@ -754,7 +829,7 @@
     <div class="max-w-2xl w-full bg-gradient-to-br from-gray-900 via-[#161f2e] to-gray-900 border-4 border-[#FF9900] rounded-3xl p-8 shadow-2xl text-center">
         <div class="border-2 border-[#FF9900]/40 rounded-2xl p-8 bg-black/40">
             <div class="text-[#FF9900] text-4xl mb-3"><i class="fa-solid fa-cloud-arrow-up"></i></div>
-            <h2 class="text-xs uppercase tracking-widest text-[#FF9900] font-extrabold mb-1">AWS Student Builders Group</h2>
+            <h2 class="text-xs uppercase tracking-widest text-[#FF9900] font-extrabold mb-1">AWS Student Builder Group</h2>
             <h1 class="text-3xl font-black text-white my-3">Certificate of Achievement</h1>
             <p class="text-sm text-gray-400 mb-2">This is proudly presented to</p>
             <h3 class="text-3xl font-extrabold text-amber-400 my-2 underline decoration-[#FF9900] underline-offset-4">${state.playerName}</h3>
@@ -763,7 +838,7 @@
             </p>
             <div class="flex justify-between items-center mt-8 pt-4 border-t border-gray-800 text-xs text-gray-400">
                 <div>Date: <strong>${new Date().toLocaleDateString()}</strong></div>
-                <div>AWS SBG Orientation Team</div>
+                <div>GSFC University</div>
             </div>
         </div>
     </div>
@@ -785,31 +860,7 @@
                 URL.revokeObjectURL(url);
             },
 
-            showWorkshopModal: function() {
-                const container = document.getElementById('viewContainer');
-                container.innerHTML = `
-                    <div class="max-w-xl mx-auto text-center py-6">
-                        <div class="w-16 h-16 bg-aws-orange/10 border border-aws-orange/30 text-aws-orange rounded-3xl flex items-center justify-center text-3xl mx-auto mb-4">
-                            <i class="fa-solid fa-graduation-cap"></i>
-                        </div>
-                        <h3 class="text-2xl font-bold text-white mb-3">AWS Student Builders Group</h3>
-                        <p class="text-gray-300 text-sm mb-6 leading-relaxed">
-                            Thank you for participating in today's orientation session, ${state.playerName}! Continue your cloud journey by joining our upcoming hands-on workshops, building serverless applications, and earning AWS badges.
-                        </p>
-                        <div class="bg-gray-900 border border-gray-800 p-4 rounded-2xl mb-6 text-left">
-                            <h4 class="text-xs font-bold text-aws-orange uppercase tracking-wider mb-2"><i class="fa-solid fa-calendar-days mr-1.5"></i> What's Next in AWS SBG?</h4>
-                            <ul class="text-xs text-gray-300 space-y-1.5">
-                                <li>• Hands-on AWS Console Walkthrough & Free Tier Setup</li>
-                                <li>• Building Your First Serverless Web App in 30 Minutes</li>
-                                <li>• Cloud Architecture Design Hackathons with Prizes</li>
-                            </ul>
-                        </div>
-                        <button onclick="app.renderFinalResults()" class="bg-gray-800 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-xl transition border border-gray-700 text-sm">
-                            <i class="fa-solid fa-arrow-left mr-2"></i> Back to Certificate & Summary
-                        </button>
-                    </div>
-                `;
-            }
+
         };
     </script>
 </body>
