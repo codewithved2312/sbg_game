@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Build Your Game | AWS Student Builders Group</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        aws: {
+                            orange: '#FF9900',
+                            darkblue: '#232F3E',
+                            darkest: '#131A22',
+                            blue: '#0073BB',
+                            light: '#EAEDED'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 50% 20%, #1a2634 0%, #131a22 100%);
+            color: #f3f4f6;
+            min-height: 100vh;
+        }
+        .glow-orange {
+            box-shadow: 0 0 25px rgba(255, 153, 0, 0.25);
+        }
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            border-color: #FF9900;
+            box-shadow: 0 10px 30px -10px rgba(255, 153, 0, 0.3);
+        }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; filter: drop-shadow(0 0 12px rgba(255, 153, 0, 0.6)); }
+        }
+        .animate-pulse-glow {
+            animation: pulseGlow 3s infinite ease-in-out;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #131a22;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2d3748;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4a5568;
+        }
+    </style>
+</head>
+<body class="bg-aws-darkest text-aws-light flex flex-col min-h-screen selection:bg-aws-orange selection:text-white">
+
+    <header class="border-b border-gray-800 bg-[#131a22]/90 backdrop-blur sticky top-0 z-50 px-4 py-3">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-aws-orange/10 border border-aws-orange/30 p-2 rounded-xl text-aws-orange font-bold text-lg flex items-center justify-center shadow-inner">
+                    <i class="fa-solid fa-cubes"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg tracking-tight text-white flex items-center gap-2">
+                        Build Your Game <span class="text-xs bg-aws-orange text-aws-darkest px-2 py-0.5 rounded-full font-semibold uppercase tracking-wider hidden sm:inline-block">AWS SBG</span>
+                    </h1>
+                    <p class="text-xs text-gray-400">Interactive Cloud Architecture Game for University Students</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div id="scoreDisplay" class="hidden sm:flex items-center space-x-2 bg-gray-900/80 border border-gray-800 px-3 py-1.5 rounded-lg text-sm">
+                    <i class="fa-solid fa-star text-amber-400"></i>
+                    <span class="text-gray-400">Score:</span>
+                    <span id="scoreVal" class="font-bold text-white">0</span>
+                </div>
+                <button onclick="app.restartGame()" class="text-xs text-gray-400 hover:text-white bg-gray-800 hover:bg-gray-700 px-3 py-1.5 rounded-lg transition border border-gray-700 flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate-right"></i> Restart
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow flex items-center justify-center p-4 sm:p-6 md:p-8">
+        <div class="w-full max-w-4xl mx-auto">
+            
+            <!-- PROGRESS BAR CONTAINER -->
+            <div id="progressContainer" class="hidden mb-6 bg-gray-900/60 border border-gray-800 p-4 rounded-2xl shadow-lg backdrop-blur">
+                <div class="flex justify-between items-center mb-2">
+                    <span id="missionText" class="text-xs sm:text-sm font-semibold text-aws-orange uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-compass-drafting"></i> Mission 1/5
+                    </span>
+                    <span id="progressPercentage" class="text-xs text-gray-400 font-medium">20% Completed</span>
+                </div>
+                <div class="w-full bg-gray-800 h-2.5 rounded-full overflow-hidden p-0.5 border border-gray-700/50">
+                    <div id="progressBar" class="bg-gradient-to-r from-amber-500 to-aws-orange h-full rounded-full transition-all duration-500" style="width: 20%;"></div>
+                </div>
+            </div>
+
+            <!-- VIEW CONTAINER -->
+            <div id="viewContainer" class="bg-gradient-to-b from-[#1a2332] to-[#131a22] border border-gray-800/80 rounded-3xl shadow-2xl p-6 sm:p-10 relative overflow-hidden glow-orange">
+                <!-- Dynamic Content Injected Here -->
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="border-t border-gray-800/80 py-4 px-6 text-center text-xs text-gray-500 bg-[#131a22]">
+        <div class="max-w-4xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+            <p>AWS Student Builders Group Orientation Game • Designed for University Students</p>
+            <p class="text-gray-400">Learn Architecture • Master Scalability • Build the Future 🚀</p>
+        </div>
+    </footer>
+
+    <script>
+        // Game State Object
+        const state = {
+            playerName: '',
+            currentLevel: 0,
+            score: 0,
+            mistakes: 0,
+            hintsUsed: 0,
+            challengeComponents: {
+                player: false,
+                interface: false,
+                server: false,
+                database: false,
+                security: false,
+                scalability: false
+            }
+        };
+
+        // Levels Configuration
+        const levels = [
+            {
+                id: 1,
+                title: "Level 1 – The Player",
+                subtitle: "What does the player interact with?",
+                story: "A student wants to play your new online game called <strong>“Campus Battle”</strong>. What does the player need to interact with to see and play the game?",
+                hint: "Think about what's right in front of you when you play a game or browse a website on your device.",
+                options: [
+                    { id: 'screen', text: 'Game Screen / Interface', icon: 'fa-desktop', correct: true, explanation: 'Correct! The player needs an interface to see and interact with the game. This is known as the <strong>Presentation Layer</strong>.' },
+                    { id: 'db', text: 'Database', icon: 'fa-database', correct: false, explanation: 'Not quite. A database stores long-term information and data, but it is not what the player directly interacts with on their screen.' },
+                    { id: 'server', text: 'Server Room', icon: 'fa-server', correct: false, explanation: 'Not quite. Players do not interact with physical server hardware directly in their room; they use a device interface.' },
+                    { id: 'electricity', text: 'Electricity Grid', icon: 'fa-bolt', correct: false, explanation: 'While electricity is necessary for electronics, it is not the interactive interface the player uses to play the game.' }
+                ],
+                successBadge: "Presentation Layer Discovered! 🖥️"
+            },
+            {
+                id: 2,
+                title: "Level 2 – Game Logic",
+                subtitle: "How does the game process actions?",
+                story: "The player clicks <strong>START GAME</strong> and makes a move. Something must process that request, calculate scores, and run the game rules. What do you need?",
+                hint: "You need a backend brain that handles requests and executes game logic behind the scenes.",
+                options: [
+                    { id: 'server', text: 'Game / Application Server', icon: 'fa-server', correct: true, explanation: 'Correct! The application layer contains the logic that processes requests, enforces game rules, and coordinates actions.' },
+                    { id: 'screen', text: 'Game Screen', icon: 'fa-desktop', correct: false, explanation: 'Not quite. The screen only displays visuals and takes input; it cannot process complex game rules or backend logic by itself.' },
+                    { id: 'keyboard', text: 'Keyboard & Mouse', icon: 'fa-keyboard', correct: false, explanation: 'Keyboards are input devices used by the player, not the backend system that processes game rules.' },
+                    { id: 'db', text: 'Database', icon: 'fa-database', correct: false, explanation: 'A database is for storing records, not actively computing game rules or processing live player actions.' }
+                ],
+                successBadge: "Application Layer Discovered! ⚙️"
+            },
+            {
+                id: 3,
+                title: "Level 3 – Saving Information",
+                subtitle: "Where do player scores live?",
+                story: "The player earns 500 points and unlocks a rare badge! Where should the game remember the player's score so it doesn't disappear when they close the game?",
+                hint: "Think about persistent storage where user accounts, items, and scores are safely preserved.",
+                options: [
+                    { id: 'db', text: 'Database', icon: 'fa-database', correct: true, explanation: 'Correct! The database stores information such as player accounts, scores, rankings, and game progress securely.' },
+                    { id: 'screen', text: 'Game Screen', icon: 'fa-desktop', correct: false, explanation: 'Not quite. The screen only displays the current view and forgets data when refreshed or closed.' },
+                    { id: 'cable', text: 'Internet Cable', icon: 'fa-network-wired', correct: false, explanation: 'Cables transmit data packets across networks, but they do not store persistent application data.' },
+                    { id: 'keyboard', text: 'Keyboard Memory', icon: 'fa-keyboard', correct: false, explanation: 'Keyboards have no storage capacity for player profiles or scores.' }
+                ],
+                successBadge: "Database Layer Discovered! 🗄️"
+            },
+            {
+                id: 4,
+                title: "Level 4 – Scaling Up",
+                subtitle: "Handling Sudden Popularity",
+                story: "Your game becomes an overnight viral sensation! Yesterday only 20 students played. Today, <strong>5,000 students</strong> want to play at the same time. What problem could you face?",
+                hint: "When thousands of concurrent users connect, your system's workload increases massively.",
+                options: [
+                    { id: 'resources', text: 'The system needs more computing resources & capacity.', icon: 'fa-microchip', correct: true, explanation: 'Correct! <strong>Cloud computing</strong> allows applications to scale computing resources dynamically according to demand, handling traffic spikes effortlessly.' },
+                    { id: 'noscreen', text: 'Players will suddenly stop needing a screen.', icon: 'fa-ban', correct: false, explanation: 'Unlikely! Players will always need a display interface to interact with the game.' },
+                    { id: 'nodb', text: 'The database becomes completely unnecessary.', icon: 'fa-database', correct: false, explanation: 'Incorrect. With 5,000 players, you need the database even more to keep track of everyone\'s scores and stats!' },
+                    { id: 'noserver', text: 'The game no longer needs application logic.', icon: 'fa-cogs', correct: false, explanation: 'False. Game rules and multiplayer interactions require application servers now more than ever.' }
+                ],
+                successBadge: "Concept of Scalability Mastered! 📈"
+            },
+            {
+                id: 5,
+                title: "Level 5 – Reliability & Failure",
+                subtitle: "When Servers Go Down",
+                story: "Late at night, one of your game servers unexpectedly experiences a hardware failure and stops working. What should a robust, real-world system provide to keep players happy?",
+                hint: "Think about having backups or redundant servers ready to take over instantly.",
+                options: [
+                    { id: 'availability', text: 'High Availability & Fault Tolerance (Backup systems)', icon: 'fa-shield-halved', correct: true, explanation: 'Correct! Real-world applications are designed with redundancy and high availability so that if one component fails, backups take over seamlessly without downtime.' },
+                    { id: 'stopgame', text: 'Permanently shut down the game for everyone.', icon: 'fa-power-off', correct: false, explanation: 'Not a good idea! Players would be very disappointed if a single server crash ended the game permanently.' },
+                    { id: 'ignore', text: 'Ignore the crash and pretend everything is fine.', icon: 'fa-triangle-exclamation', correct: false, explanation: 'Ignoring errors leads to broken game sessions and frustrated users.' },
+                    { id: 'manual', text: 'Manually reboot the server every 5 seconds by hand.', icon: 'fa-user-clock', correct: false, explanation: 'Manual reboots are too slow and inefficient for modern internet-scale applications.' }
+                ],
+                successBadge: "Reliability & Availability Unlocked! 🛡️"
+            }
+        ];
+
+        // Initialize application on load
+        window.onload = function() {
+            renderWelcomeScreen();
+        };
+
+        // Render Welcome Screen with Name Input
+        function renderWelcomeScreen() {
+            const container = document.getElementById('viewContainer');
+            document.getElementById('progressContainer').classList.add('hidden');
+            document.getElementById('scoreDisplay').classList.add('hidden');
+
+            container.innerHTML = `
+                <div class="text-center max-w-2xl mx-auto py-4">
+                    <div class="inline-flex items-center justify-center bg-aws-orange/10 border border-aws-orange/30 w-20 h-20 rounded-3xl text-aws-orange text-3xl mb-6 shadow-xl animate-pulse-glow">
+                        <i class="fa-solid fa-gamepad"></i>
+                    </div>
+                    <span class="text-xs uppercase font-bold tracking-widest text-aws-orange bg-aws-orange/10 px-3 py-1 rounded-full border border-aws-orange/20">AWS Student Builders Group Orientation</span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-4 mb-3 tracking-tight">You Are a Game Creator! 🎮</h2>
+                    <p class="text-gray-300 text-base sm:text-lg mb-6 leading-relaxed">
+                        You have an idea for an online game called <span class="text-aws-orange font-semibold">“Campus Battle”</span>. Players should be able to open the game, play it, earn points, and save their progress.
+                    </p>
+                    
+                    <!-- NAME INPUT BOX -->
+                    <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-5 mb-6 text-left shadow-inner">
+                        <label for="playerNameInput" class="block text-sm font-bold text-white mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-user-pen text-aws-orange"></i> Enter Your Name for Certificate:
+                        </label>
+                        <input type="text" id="playerNameInput" placeholder="e.g. Alex Johnson" value="${state.playerName}" class="w-full bg-[#131a22] border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-aws-orange transition text-sm sm:text-base">
+                    </div>
+
+                    <div class="bg-gray-900/80 border border-gray-800 rounded-2xl p-5 mb-8 text-left shadow-inner">
+                        <h4 class="text-sm font-bold text-white mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-bullseye text-aws-orange"></i> Your Mission as an Architect:
+                        </h4>
+                        <ul class="text-sm text-gray-300 space-y-2">
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-aws-orange text-xs"></i><span>Discover how real-world online games are structured layer by layer.</span></li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-aws-orange text-xs"></i><span>Understand why cloud computing is essential when games go viral.</span></li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-aws-orange text-xs"></i><span>Master the foundations of modern cloud architecture and AWS services.</span></li>
+                        </ul>
+                    </div>
+
+                    <button onclick="app.validateAndStart()" class="w-full sm:w-auto bg-gradient-to-r from-amber-500 to-aws-orange hover:from-amber-600 hover:to-amber-700 text-aws-darkest font-extrabold px-8 py-4 rounded-2xl shadow-lg hover:shadow-orange-500/25 transition transform active:scale-95 text-base flex items-center justify-center gap-3 mx-auto">
+                        <span>Start Building Campus Battle</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        // App Controller
+        const app = {
+            validateAndStart: function() {
+                const inputVal = document.getElementById('playerNameInput').value.trim();
+                if (!inputVal) {
+                    const errorBox = document.createElement('div');
+                    errorBox.className = 'mt-3 p-3 bg-rose-500/10 border border-rose-500/30 text-rose-300 rounded-xl text-xs flex items-center gap-2';
+                    errorBox.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> Please enter your name to proceed with the challenge and earn your certificate!';
+                    const oldErr = document.getElementById('nameError');
+                    if (oldErr) oldErr.remove();
+                    errorBox.id = 'nameError';
+                    document.getElementById('playerNameInput').parentNode.appendChild(errorBox);
+                    document.getElementById('playerNameInput').focus();
+                    return;
+                }
+                state.playerName = inputVal;
+                this.startLevels();
+            },
+
+            restartGame: function() {
+                state.currentLevel = 0;
+                state.score = 0;
+                state.mistakes = 0;
+                state.hintsUsed = 0;
+                renderWelcomeScreen();
+            },
+
+            startLevels: function() {
+                state.currentLevel = 0;
+                state.score = 0;
+                state.mistakes = 0;
+                state.hintsUsed = 0;
+                document.getElementById('progressContainer').classList.remove('hidden');
+                document.getElementById('scoreDisplay').classList.remove('hidden');
+                this.loadLevel(0);
+            },
+
+            loadLevel: function(index) {
+                state.currentLevel = index;
+                const level = levels[index];
+                const progressPercent = Math.round(((index + 1) / levels.length) * 100);
+
+                document.getElementById('missionText').innerHTML = `<i class="fa-solid fa-compass-drafting"></i> Mission ${index + 1}/${levels.length}: ${level.title}`;
+                document.getElementById('progressPercentage').innerText = `${progressPercent}% Completed`;
+                document.getElementById('progressBar').style.width = `${progressPercent}%`;
+                document.getElementById('scoreVal').innerText = state.score;
+
+                const container = document.getElementById('viewContainer');
+                
+                let optionsHtml = '';
+                level.options.forEach((opt, i) => {
+                    optionsHtml += `
+                        <div onclick="app.selectOption('${opt.id}', ${level.id})" id="opt-${opt.id}" class="card-hover bg-gray-900/70 border border-gray-800 p-4 sm:p-5 rounded-2xl cursor-pointer flex items-center space-x-4 transition group">
+                            <div class="w-10 h-10 rounded-xl bg-gray-800 border border-gray-700 flex items-center justify-center text-aws-orange group-hover:bg-aws-orange group-hover:text-aws-darkest transition shrink-0">
+                                <i class="fa-solid ${opt.icon}"></i>
+                            </div>
+                            <div class="flex-grow">
+                                <span class="text-sm sm:text-base font-semibold text-gray-200 group-hover:text-white">${opt.text}</span>
+                            </div>
+                            <div class="text-gray-600 group-hover:text-aws-orange">
+                                <i class="fa-solid fa-chevron-right text-xs"></i>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                container.innerHTML = `
+                    <div class="max-w-2xl mx-auto">
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-xs font-bold text-aws-orange tracking-widest uppercase bg-aws-orange/10 px-3 py-1 rounded-full border border-aws-orange/20">${level.title}</span>
+                            <span class="text-xs text-gray-400 font-medium">${level.subtitle}</span>
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-white mb-4 leading-snug">${level.story}</h3>
+                        
+                        <div id="hintBox" class="hidden mb-4 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-xs text-amber-300 flex items-start gap-2.5">
+                            <i class="fa-solid fa-lightbulb mt-0.5 text-amber-400"></i>
+                            <div><strong>Hint:</strong> ${level.hint}</div>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-3.5 mb-6">
+                            ${optionsHtml}
+                        </div>
+
+                        <div class="flex justify-between items-center pt-2">
+                            <button onclick="app.showHint()" id="hintBtn" class="text-xs text-gray-400 hover:text-aws-orange bg-gray-900 border border-gray-800 px-4 py-2 rounded-xl transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-lightbulb text-amber-400"></i> Need a Hint?
+                            </button>
+                            <div class="text-xs text-gray-500">
+                                Select the correct option above to proceed
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            showHint: function() {
+                const hintBox = document.getElementById('hintBox');
+                hintBox.classList.remove('hidden');
+                if (state.hintsUsed === 0) {
+                    state.hintsUsed++;
+                }
+            },
+
+            selectOption: function(selectedId, levelId) {
+                const level = levels.find(l => l.id === levelId);
+                const selectedOption = level.options.find(o => o.id === selectedId);
+
+                if (selectedOption.correct) {
+                    state.score += 100;
+                    document.getElementById('scoreVal').innerText = state.score;
+                    this.showFeedbackModal(true, selectedOption.explanation, level.successBadge, levelId);
+                } else {
+                    state.mistakes++;
+                    this.showFeedbackModal(false, selectedOption.explanation, "", levelId);
+                }
+            },
+
+            showFeedbackModal: function(isCorrect, explanation, badge, levelId) {
+                const container = document.getElementById('viewContainer');
+                
+                if (isCorrect) {
+                    container.innerHTML = `
+                        <div class="max-w-xl mx-auto text-center py-6">
+                            <div class="w-16 h-16 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded-3xl flex items-center justify-center text-3xl mx-auto mb-4 shadow-lg animate-bounce">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+                            <span class="text-xs uppercase font-bold tracking-wider text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">${badge}</span>
+                            <h3 class="text-2xl font-bold text-white mt-4 mb-3">Brilliant Job!</h3>
+                            <div class="bg-gray-900/80 border border-gray-800 rounded-2xl p-5 mb-6 text-left shadow-inner text-gray-300 text-sm sm:text-base leading-relaxed">
+                                ${explanation}
+                            </div>
+                            <button onclick="app.nextStep(${levelId})" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold py-3.5 px-6 rounded-2xl shadow-lg transition flex items-center justify-center gap-2">
+                                <span>Continue Building</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    container.innerHTML = `
+                        <div class="max-w-xl mx-auto text-center py-6">
+                            <div class="w-16 h-16 bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded-3xl flex items-center justify-center text-3xl mx-auto mb-4 shadow-lg">
+                                <i class="fa-solid fa-rotate-left"></i>
+                            </div>
+                            <span class="text-xs uppercase font-bold tracking-wider text-rose-400 bg-rose-500/10 px-3 py-1 rounded-full border border-rose-500/20">Keep Thinking!</span>
+                            <h3 class="text-2xl font-bold text-white mt-4 mb-3">Not Quite Right</h3>
+                            <div class="bg-gray-900/80 border border-gray-800 rounded-2xl p-5 mb-6 text-left shadow-inner text-gray-300 text-sm sm:text-base leading-relaxed border-rose-500/20">
+                                ${explanation}
+                            </div>
+                            <button onclick="app.loadLevel(${levelId - 1})" class="w-full bg-gray-800 hover:bg-gray-700 text-white font-bold py-3.5 px-6 rounded-2xl shadow-lg transition border border-gray-700 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-arrow-rotate-left"></i>
+                                <span>Try Again</span>
+                            </button>
+                        </div>
+                    `;
+                }
+            },
+
+            nextStep: function(completedLevelId) {
+                if (completedLevelId < levels.length) {
+                    this.loadLevel(completedLevelId);
+                } else {
+                    this.renderThreeTierReveal();
+                }
+            },
+
+            renderThreeTierReveal: function() {
+                document.getElementById('progressContainer').classList.add('hidden');
+                const container = document.getElementById('viewContainer');
+
+                container.innerHTML = `
+                    <div class="max-w-2xl mx-auto text-center py-2">
+                        <span class="text-xs uppercase font-bold tracking-widest text-aws-orange bg-aws-orange/10 px-3 py-1 rounded-full border border-aws-orange/20">Architecture Discovery Unlocked</span>
+                        <h3 class="text-2xl sm:text-3xl font-extrabold text-white mt-3 mb-2">You Have Just Created a Three-Tier Architecture! 🎉</h3>
+                        <p class="text-gray-300 text-sm sm:text-base mb-6">
+                            By solving these challenges step by step, you have architected the exact structure used by modern online applications worldwide.
+                        </p>
+
+                        <!-- Visual Architecture Stack -->
+                        <div class="space-y-3 mb-8 max-w-lg mx-auto">
+                            <!-- Player -->
+                            <div class="bg-gray-900/90 border border-gray-800 p-3.5 rounded-xl flex items-center justify-between shadow">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center"><i class="fa-solid fa-user"></i></div>
+                                    <span class="text-sm font-bold text-white">${state.playerName} (Client)</span>
+                                </div>
+                                <span class="text-xs text-gray-400">Initiates Requests</span>
+                            </div>
+                            <div class="text-center text-aws-orange"><i class="fa-solid fa-arrow-down text-sm animate-bounce"></i></div>
+
+                            <!-- Presentation Layer -->
+                            <div class="bg-gradient-to-r from-blue-950/40 to-gray-900 border border-blue-500/30 p-4 rounded-xl text-left shadow-lg">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="text-xs font-bold text-blue-400 uppercase tracking-wide">Presentation Layer</span>
+                                    <i class="fa-solid fa-desktop text-blue-400"></i>
+                                </div>
+                                <p class="text-xs text-gray-300">What the user sees and interacts with (Game Screen & UI).</p>
+                            </div>
+                            <div class="text-center text-aws-orange"><i class="fa-solid fa-arrow-down text-sm animate-bounce"></i></div>
+
+                            <!-- Application Layer -->
+                            <div class="bg-gradient-to-r from-amber-950/40 to-gray-900 border border-amber-500/30 p-4 rounded-xl text-left shadow-lg">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="text-xs font-bold text-amber-400 uppercase tracking-wide">Application Layer</span>
+                                    <i class="fa-solid fa-server text-amber-400"></i>
+                                </div>
+                                <p class="text-xs text-gray-300">Where requests are processed and game logic runs (Application Servers).</p>
+                            </div>
+                            <div class="text-center text-aws-orange"><i class="fa-solid fa-arrow-down text-sm animate-bounce"></i></div>
+
+                            <!-- Database Layer -->
+                            <div class="bg-gradient-to-r from-purple-950/40 to-gray-900 border border-purple-500/30 p-4 rounded-xl text-left shadow-lg">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="text-xs font-bold text-purple-400 uppercase tracking-wide">Database Layer</span>
+                                    <i class="fa-solid fa-database text-purple-400"></i>
+                                </div>
+                                <p class="text-xs text-gray-300">Where important application data, scores, and profiles are safely stored.</p>
+                            </div>
+                        </div>
+
+                        <button onclick="app.renderFinalChallenge()" class="w-full sm:w-auto bg-gradient-to-r from-amber-500 to-aws-orange hover:from-amber-600 hover:to-amber-700 text-aws-darkest font-extrabold px-8 py-3.5 rounded-2xl shadow-lg transition flex items-center justify-center gap-2 mx-auto">
+                            <span>Proceed to Architect Challenge</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                `;
+            },
+
+            renderFinalChallenge: function() {
+                const container = document.getElementById('viewContainer');
+                
+                container.innerHTML = `
+                    <div class="max-w-2xl mx-auto">
+                        <span class="text-xs uppercase font-bold tracking-widest text-aws-orange bg-aws-orange/10 px-3 py-1 rounded-full border border-aws-orange/20">Final Architect Challenge</span>
+                        <h3 class="text-2xl font-bold text-white mt-3 mb-2">Build Campus Battle Architecture</h3>
+                        <p class="text-gray-300 text-sm mb-6">
+                            As the lead cloud architect, click the components below in their correct top-to-bottom sequence to construct the core application architecture.
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6" id="componentBank">
+                            <div onclick="app.toggleComponent('player')" id="comp-player" class="card-hover bg-gray-900 border border-gray-800 p-4 rounded-xl cursor-pointer flex items-center justify-between transition">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center"><i class="fa-solid fa-user"></i></div>
+                                    <span class="text-sm font-semibold text-white">1. Player</span>
+                                </div>
+                                <span class="status-icon text-gray-600 text-xs font-bold">Select</span>
+                            </div>
+
+                            <div onclick="app.toggleComponent('interface')" id="comp-interface" class="card-hover bg-gray-900 border border-gray-800 p-4 rounded-xl cursor-pointer flex items-center justify-between transition">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center"><i class="fa-solid fa-desktop"></i></div>
+                                    <span class="text-sm font-semibold text-white">2. Game Interface</span>
+                                </div>
+                                <span class="status-icon text-gray-600 text-xs font-bold">Select</span>
+                            </div>
+
+                            <div onclick="app.toggleComponent('server')" id="comp-server" class="card-hover bg-gray-900 border border-gray-800 p-4 rounded-xl cursor-pointer flex items-center justify-between transition">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center"><i class="fa-solid fa-server"></i></div>
+                                    <span class="text-sm font-semibold text-white">3. App Server</span>
+                                </div>
+                                <span class="status-icon text-gray-600 text-xs font-bold">Select</span>
+                            </div>
+
+                            <div onclick="app.toggleComponent('database')" id="comp-database" class="card-hover bg-gray-900 border border-gray-800 p-4 rounded-xl cursor-pointer flex items-center justify-between transition">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center"><i class="fa-solid fa-database"></i></div>
+                                    <span class="text-sm font-semibold text-white">4. Database</span>
+                                </div>
+                                <span class="status-icon text-gray-600 text-xs font-bold">Select</span>
+                            </div>
+
+                            <div onclick="app.toggleComponent('security')" id="comp-security" class="card-hover bg-gray-900 border border-gray-800 p-4 rounded-xl cursor-pointer flex items-center justify-between transition">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-shield-halved"></i></div>
+                                    <span class="text-sm font-semibold text-white">Security (Support)</span>
+                                </div>
+                                <span class="status-icon text-gray-600 text-xs font-bold">Optional</span>
+                            </div>
+
+                            <div onclick="app.toggleComponent('scalability')" id="comp-scalability" class="card-hover bg-gray-900 border border-gray-800 p-4 rounded-xl cursor-pointer flex items-center justify-between transition">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center"><i class="fa-solid fa-chart-line"></i></div>
+                                    <span class="text-sm font-semibold text-white">Scalability (Support)</span>
+                                </div>
+                                <span class="status-icon text-gray-600 text-xs font-bold">Optional</span>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center">
+                            <button onclick="app.resetChallenge()" class="text-xs text-gray-400 hover:text-white bg-gray-900 border border-gray-800 px-4 py-2.5 rounded-xl transition">
+                                Reset Selection
+                            </button>
+                            <button onclick="app.verifyChallenge()" class="bg-gradient-to-r from-amber-500 to-aws-orange hover:from-amber-600 hover:to-amber-700 text-aws-darkest font-bold px-6 py-3 rounded-xl shadow-lg transition">
+                                Validate Architecture
+                            </button>
+                        </div>
+                    </div>
+                `;
+            },
+
+            toggleComponent: function(key) {
+                state.challengeComponents[key] = !state.challengeComponents[key];
+                const el = document.getElementById(`comp-${key}`);
+                const status = el.querySelector('.status-icon');
+                if (state.challengeComponents[key]) {
+                    el.classList.add('border-aws-orange', 'bg-aws-orange/10');
+                    status.innerHTML = '<i class="fa-solid fa-check text-aws-orange"></i> Added';
+                    status.classList.remove('text-gray-600');
+                    status.classList.add('text-aws-orange');
+                } else {
+                    el.classList.remove('border-aws-orange', 'bg-aws-orange/10');
+                    status.innerHTML = key === 'security' || key === 'scalability' ? 'Optional' : 'Select';
+                    status.classList.add('text-gray-600');
+                    status.classList.remove('text-aws-orange');
+                }
+            },
+
+            resetChallenge: function() {
+                state.challengeComponents = { player: false, interface: false, server: false, database: false, security: false, scalability: false };
+                this.renderFinalChallenge();
+            },
+
+            verifyChallenge: function() {
+                const { player, interface, server, database } = state.challengeComponents;
+                if (player && interface && server && database) {
+                    state.score += 200;
+                    document.getElementById('scoreVal').innerText = state.score;
+                    this.renderAwsIntroduction();
+                } else {
+                    const messageBox = document.createElement('div');
+                    messageBox.className = 'fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4';
+                    messageBox.innerHTML = `
+                        <div class="bg-gray-900 border border-gray-800 rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl">
+                            <div class="w-12 h-12 bg-amber-500/10 border border-amber-500/30 text-amber-400 rounded-2xl flex items-center justify-center text-xl mx-auto mb-3">
+                                <i class="fa-solid fa-circle-exclamation"></i>
+                            </div>
+                            <h4 class="text-lg font-bold text-white mb-2">Incomplete Architecture</h4>
+                            <p class="text-xs text-gray-300 mb-5">Please select all 4 core components (Player, Game Interface, App Server, and Database) before validating!</p>
+                            <button onclick="this.closest('.fixed').remove()" class="w-full bg-aws-orange text-aws-darkest font-bold py-2.5 rounded-xl text-sm">Got It</button>
+                        </div>
+                    `;
+                    document.body.appendChild(messageBox);
+                }
+            },
+
+            renderAwsIntroduction: function() {
+                const container = document.getElementById('viewContainer');
+                
+                container.innerHTML = `
+                    <div class="max-w-2xl mx-auto py-2">
+                        <span class="text-xs uppercase font-bold tracking-widest text-aws-orange bg-aws-orange/10 px-3 py-1 rounded-full border border-aws-orange/20">The Cloud Powerup</span>
+                        <h3 class="text-2xl sm:text-3xl font-extrabold text-white mt-3 mb-3">So Where Does AWS Come In? ☁️</h3>
+                        <p class="text-gray-300 text-sm sm:text-base mb-6 leading-relaxed">
+                            AWS (Amazon Web Services) provides powerful cloud computing services that developers and organizations use to build, run, store, secure, and scale applications like the one you just designed—without buying physical servers!
+                        </p>
+
+                        <!-- AWS Services Grid -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-8">
+                            <div class="bg-gray-900/80 border border-gray-800 p-4 rounded-2xl flex items-start space-x-3">
+                                <div class="bg-amber-500/10 border border-amber-500/20 p-2.5 rounded-xl text-amber-400 shrink-0">
+                                    <i class="fa-solid fa-microchip"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-white">Amazon EC2</h4>
+                                    <p class="text-xs text-gray-400 mt-0.5">Virtual servers in the cloud for running your Application Layer.</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-gray-900/80 border border-gray-800 p-4 rounded-2xl flex items-start space-x-3">
+                                <div class="bg-blue-500/10 border border-blue-500/20 p-2.5 rounded-xl text-blue-400 shrink-0">
+                                    <i class="fa-solid fa-database"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-white">Amazon RDS</h4>
+                                    <p class="text-xs text-gray-400 mt-0.5">Managed relational databases for storing player scores securely.</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-gray-900/80 border border-gray-800 p-4 rounded-2xl flex items-start space-x-3">
+                                <div class="bg-purple-500/10 border border-purple-500/20 p-2.5 rounded-xl text-purple-400 shrink-0">
+                                    <i class="fa-solid fa-bolt"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-white">AWS Lambda</h4>
+                                    <p class="text-xs text-gray-400 mt-0.5">Run application code without managing servers (Serverless).</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-gray-900/80 border border-gray-800 p-4 rounded-2xl flex items-start space-x-3">
+                                <div class="bg-emerald-500/10 border border-emerald-500/20 p-2.5 rounded-xl text-emerald-400 shrink-0">
+                                    <i class="fa-solid fa-globe"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-white">Amazon CloudFront</h4>
+                                    <p class="text-xs text-gray-400 mt-0.5">Fast content delivery network for global game assets.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button onclick="app.renderFinalResults()" class="w-full bg-gradient-to-r from-amber-500 to-aws-orange hover:from-amber-600 hover:to-amber-700 text-aws-darkest font-extrabold py-4 px-8 rounded-2xl shadow-lg transition flex items-center justify-center gap-2">
+                            <span>View Final Results & Certificate</span>
+                            <i class="fa-solid fa-trophy"></i>
+                        </button>
+                    </div>
+                `;
+            },
+
+            renderFinalResults: function() {
+                const container = document.getElementById('viewContainer');
+                document.getElementById('progressContainer').classList.add('hidden');
+                document.getElementById('scoreDisplay').classList.add('hidden');
+
+                // Calculate Title based on score
+                let title = "Cloud Explorer";
+                let badgeColor = "text-blue-400 bg-blue-500/10 border-blue-500/30";
+                if (state.score >= 500) {
+                    title = "Cloud Architect 🏆";
+                    badgeColor = "text-aws-orange bg-aws-orange/10 border-aws-orange/30";
+                } else if (state.score >= 300) {
+                    title = "Junior Cloud Builder 🚀";
+                    badgeColor = "text-amber-400 bg-amber-500/10 border-amber-500/30";
+                }
+
+                container.innerHTML = `
+                    <div class="max-w-2xl mx-auto text-center py-4">
+                        <div class="inline-flex items-center justify-center bg-aws-orange/10 border border-aws-orange/30 w-20 h-20 rounded-3xl text-aws-orange text-3xl mb-4 shadow-xl animate-pulse-glow">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <span class="text-xs uppercase font-bold tracking-widest ${badgeColor} px-3.5 py-1 rounded-full border">Rank Achieved: ${title}</span>
+                        <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-3 mb-2">🎮 Great job, ${state.playerName}!</h2>
+                        
+                        <!-- CERTIFICATE PREVIEW CARD -->
+                        <div id="certificateCard" class="bg-gradient-to-br from-gray-900 via-[#161f2e] to-gray-900 border-2 border-aws-orange/50 rounded-3xl p-6 my-6 shadow-2xl text-center relative overflow-hidden">
+                            <div class="absolute -right-10 -bottom-10 opacity-10 text-aws-orange text-9xl">
+                                <i class="fa-solid fa-cloud"></i>
+                            </div>
+                            <div class="border border-aws-orange/30 rounded-2xl p-6 bg-gray-950/40 backdrop-blur">
+                                <p class="text-xs uppercase tracking-widest text-aws-orange font-bold mb-1"><i class="fa-solid fa-certificate mr-1"></i> Certificate of Completion</p>
+                                <h3 class="text-xl sm:text-2xl font-black text-white my-2 tracking-tight">AWS Student Builders Group</h3>
+                                <p class="text-xs text-gray-400 mb-3">This certifies that</p>
+                                <h4 class="text-2xl sm:text-3xl font-extrabold text-amber-400 tracking-wide underline decoration-aws-orange decoration-2 underline-offset-4 mb-3">${state.playerName}</h4>
+                                <p class="text-xs text-gray-300 max-w-md mx-auto mb-4 leading-relaxed">
+                                    Successfully completed the <strong class="text-white">“Build Your Game”</strong> cloud architecture orientation and mastered three-tier application fundamentals.
+                                </p>
+                                <div class="flex justify-center items-center gap-6 text-xs text-gray-400 pt-2 border-t border-gray-800">
+                                    <div>Score: <strong class="text-white">${state.score} pts</strong></div>
+                                    <div>Rank: <strong class="text-aws-orange">${title}</strong></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-3 justify-center mb-4">
+                            <button onclick="app.downloadCertificate()" class="bg-gradient-to-r from-amber-500 to-aws-orange hover:from-amber-600 hover:to-amber-700 text-aws-darkest font-extrabold py-3.5 px-6 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-download"></i> Download Certificate
+                            </button>
+                            <button onclick="app.startLevels()" class="bg-gray-800 hover:bg-gray-700 text-white font-bold py-3.5 px-6 rounded-xl transition border border-gray-700 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-rotate-right"></i> Play Again
+                            </button>
+                        </div>
+                        
+                        <button onclick="app.showWorkshopModal()" class="text-xs text-gray-400 hover:text-aws-orange transition underline underline-offset-4">
+                            Explore the Next AWS SBG Activity →
+                        </button>
+                    </div>
+                `;
+            },
+
+            downloadCertificate: function() {
+                const certHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Certificate - ${state.playerName}</title>
+    <script src="https://cdn.tailwindcss.com"><\/script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>body { font-family: 'Inter', sans-serif; background: #131A22; color: #fff; }</style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-6">
+    <div class="max-w-2xl w-full bg-gradient-to-br from-gray-900 via-[#161f2e] to-gray-900 border-4 border-[#FF9900] rounded-3xl p-8 shadow-2xl text-center">
+        <div class="border-2 border-[#FF9900]/40 rounded-2xl p-8 bg-black/40">
+            <div class="text-[#FF9900] text-4xl mb-3"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+            <h2 class="text-xs uppercase tracking-widest text-[#FF9900] font-extrabold mb-1">AWS Student Builders Group</h2>
+            <h1 class="text-3xl font-black text-white my-3">Certificate of Achievement</h1>
+            <p class="text-sm text-gray-400 mb-2">This is proudly presented to</p>
+            <h3 class="text-3xl font-extrabold text-amber-400 my-2 underline decoration-[#FF9900] underline-offset-4">${state.playerName}</h3>
+            <p class="text-sm text-gray-300 max-w-lg mx-auto my-4 leading-relaxed">
+                For successfully completing the interactive cloud architecture orientation game <strong class="text-white">“Build Your Game”</strong> and mastering core three-tier application principles.
+            </p>
+            <div class="flex justify-between items-center mt-8 pt-4 border-t border-gray-800 text-xs text-gray-400">
+                <div>Date: <strong>${new Date().toLocaleDateString()}</strong></div>
+                <div>AWS SBG Orientation Team</div>
+            </div>
+        </div>
+    </div>
+    <script>
+        window.onload = function() {
+            window.print();
+        }
+    <\/script>
+</body>
+</html>`;
+                const blob = new Blob([certHtml], { type: 'text/html' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `AWS_SBG_Certificate_${state.playerName.replace(/\s+/g, '_')}.html`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            },
+
+            showWorkshopModal: function() {
+                const container = document.getElementById('viewContainer');
+                container.innerHTML = `
+                    <div class="max-w-xl mx-auto text-center py-6">
+                        <div class="w-16 h-16 bg-aws-orange/10 border border-aws-orange/30 text-aws-orange rounded-3xl flex items-center justify-center text-3xl mx-auto mb-4">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white mb-3">AWS Student Builders Group</h3>
+                        <p class="text-gray-300 text-sm mb-6 leading-relaxed">
+                            Thank you for participating in today's orientation session, ${state.playerName}! Continue your cloud journey by joining our upcoming hands-on workshops, building serverless applications, and earning AWS badges.
+                        </p>
+                        <div class="bg-gray-900 border border-gray-800 p-4 rounded-2xl mb-6 text-left">
+                            <h4 class="text-xs font-bold text-aws-orange uppercase tracking-wider mb-2"><i class="fa-solid fa-calendar-days mr-1.5"></i> What's Next in AWS SBG?</h4>
+                            <ul class="text-xs text-gray-300 space-y-1.5">
+                                <li>• Hands-on AWS Console Walkthrough & Free Tier Setup</li>
+                                <li>• Building Your First Serverless Web App in 30 Minutes</li>
+                                <li>• Cloud Architecture Design Hackathons with Prizes</li>
+                            </ul>
+                        </div>
+                        <button onclick="app.renderFinalResults()" class="bg-gray-800 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-xl transition border border-gray-700 text-sm">
+                            <i class="fa-solid fa-arrow-left mr-2"></i> Back to Certificate & Summary
+                        </button>
+                    </div>
+                `;
+            }
+        };
+    </script>
+</body>
+</html>
